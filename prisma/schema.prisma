@@ -1,0 +1,36 @@
+// use prisma-8
+
+model User{
+  id String @id @onCreate(uuid())
+  name String
+  email String @unique
+  password String
+  status String @default("ACTIVE")
+  wallet Wallet?
+  createdAt DateTime @default(now())
+}
+
+
+
+model Wallet{
+  id String @id @onCreate(uuid())
+  userId String @unique
+  balance BigInt @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+  user User @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+}
+
+
+  // Transaction and Wallet models linked through the walletId field(referencing the id field of Wallet model.)
+model Transaction{
+  id String @id @onCreate(uuid())
+  walletId String
+  amount BigInt
+  type String  // DEPOSIT, WITHDRAWAL, TRANSFER
+  status String @default("PENDING") // PENDING, COMPLETED, FAILED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+  wallet Wallet @relation(fields: [walletId], references: [id])
+}
